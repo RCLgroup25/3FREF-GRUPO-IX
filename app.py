@@ -28,7 +28,7 @@ st.markdown("""
 @st.cache_data
 def load_data():
     # Ruta de tu archivo local
-    df = pd.read_csv(r"C:\3FREF IX APP\datos_scouting_final.csv")
+    df = pd.read_csv("datos_scouting_final.csv")
     df.columns = df.columns.str.strip()
     
     # Limpieza de valores nulos o "0" en descriptivos
@@ -65,7 +65,7 @@ with st.sidebar:
     # AQUÍ PONES LA RUTA DE TU LOGO RCL
     # st.image(r"RUTA_DE_TU_LOGO\logo_rcl.png", width=150) 
     # Usaremos un placeholder por ahora para que veas la posición
-    st.image("C:\\3FREF IX APP\\rcl_scout_group_logo.png", width=180) 
+    st.image("rcl_scout_group_logo.png", width=180) 
     st.title("Panel de Scouting")
     
     
@@ -174,4 +174,5 @@ if st.session_state.eq_sel:
         st.metric("Goles Totales Encajados", int(df_riv['Goles Encajados'].sum()))
 
 else:
+
     st.info("Selecciona un club arriba para ver los informes estratégicos.")
