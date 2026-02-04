@@ -146,7 +146,6 @@ if st.session_state.eq_sel:
                             st.session_state.jug_sel = cl['Nombre']
                             st.session_state.eq_sel = cl['Equipo Actual']
                             st.rerun()
-
     with t_rival:
         df_riv = df_raw[df_raw['Equipo Actual'] == st.session_state.eq_sel]
         st.header(f"Análisis Rival: {st.session_state.eq_sel}")
@@ -158,9 +157,11 @@ if st.session_state.eq_sel:
             st.image(gol['URL Imagen'], width=100)
             st.write(f"**{gol['Nombre']}**")
             st.success(f"{int(gol['Goles Marcados'])} Goles Marcados")
+        
         with c2:
             st.subheader("⚠️ Amarillas p90")
             st.table(df_riv.sort_values('Amarillas p90', ascending=False).head(5)[['Nombre', 'Amarillas p90']])
+            
         with c3:
             st.subheader("🟥 Disciplina (Rojas)")
             df_rojas = df_riv[df_riv['Rojas'] > 0].sort_values('Rojas', ascending=False)
@@ -170,9 +171,39 @@ if st.session_state.eq_sel:
                 st.info("Sin rojas registradas")
             
         st.divider()
-        st.subheader("🎯 Resumen Defensivo")
-        st.metric("Goles Totales Encajados", int(df_riv['Goles Encajados'].sum()))
+        
+        # --- NUEVA SECCIÓN: COMPARATIVA DE MEDIAS ---
+        st.subheader("🎯 Resumen Defensivo vs. Liga")
+        
+        # 1. Calculamos los goles totales del equipo actual
+        goles_equipo = int(df_riv['Goles Encajados'].sum())
+        
+        # 2. Calculamos la media de la liga (Goles encajados totales / número de equipos)
+        # Agrupamos por equipo para tener el total de cada uno y luego sacamos el promedio
+        media_liga = df_raw.groupby('Equipo Actual')['Goles Encajados'].sum().mean()
+        
+        # 3. Calculamos la diferencia porcentual
+        diferencia = goles_equipo - media_liga
+        # Si la diferencia es negativa, es bueno (encaja menos que la media)
+        delta_color = "normal" if diferencia > 0 else "inverse" 
+        
+        col_m1, col_m2 = st.columns(2)
+        
+        with col_m1:
+            st.metric(
+                label="Goles Totales Encajados", 
+                value=goles_equipo, 
+                delta=f"{diferencia:.1f} vs Media Liga ({media_liga:.1f})",
+                delta_color=delta_color
+            )
+            
+        with col_m2:
+            if goles_equipo < media_liga:
+                st.success(f"🛡️ Esta defensa es un **{abs((diferencia/media_liga)*100):.1f}% más sólida** que el promedio.")
+            else:
+                st.warning(f"⚠️ Encaja un **{((diferencia/media_liga)*100):.1f}% más** que el promedio de la liga.")
 
 else:
 
     st.info("Selecciona un club arriba para ver los informes estratégicos.")
+
